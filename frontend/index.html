@@ -10,107 +10,115 @@
   <header class="top-bar">
     <div class="brand">
       <span class="pulse-dot"></span>
-      <h1>BystanderBridge</h1>
+      <div>
+        <h1>BystanderBridge</h1>
+        <span id="uiSubtitle" class="sub-tag">Golden Hour Crash Triage</span>
+      </div>
     </div>
+
     <div class="header-actions">
-      <button id="toggleCustomLocBtn" class="demo-btn" type="button">Enter Custom Location</button>
-      <button id="demoPresetBtn" class="demo-btn" type="button">NH-44 Demo GPS</button>
+      <select id="langSelect" class="lang-select" aria-label="Select Language">
+        <option value="en-IN">English</option>
+        <option value="hi-IN">हिन्दी (Hindi)</option>
+        <option value="kn-IN">ಕನ್ನಡ (Kannada)</option>
+        <option value="ta-IN">தமிழ் (Tamil)</option>
+        <option value="te-IN">తెలుగు (Telugu)</option>
+      </select>
+      <button id="toggleCustomLocBtn" class="demo-btn" type="button">Change Location</button>
     </div>
   </header>
 
   <main class="container">
-    <!-- 1. Auto-GPS Lock + Custom Location Input -->
+    <!-- 1. Auto-GPS + Simple Address Search (No Lat/Lng needed) -->
     <section class="gps-card" aria-label="Crash Location Status">
       <div class="gps-row">
         <div>
-          <span class="label-small">CRASH LOCATION</span>
-          <p id="gpsText" class="gps-coords">NH-44 Jakkur Flyover, Bengaluru (13.0780, 77.5930)</p>
+          <span id="lblLocation" class="label-small">CRASH LOCATION</span>
+          <p id="gpsText" class="gps-coords">Detecting your GPS location automatically...</p>
         </div>
-        <span id="gpsBadge" class="badge badge-ok">DEMO GPS</span>
+        <span id="gpsBadge" class="badge badge-wait">AUTO GPS</span>
       </div>
 
       <div id="customLocPanel" class="custom-loc-panel hidden">
         <div class="note-row custom-loc-row">
-          <input id="placeSearchInput" type="text" placeholder="Type any city/area in India (e.g., Vidyaranyapura, Chennai, Bhubaneswar)" />
-          <button id="searchPlaceBtn" class="mic-btn btn-sky" type="button">Set Place</button>
+          <input id="placeSearchInput" type="text" placeholder="Type any landmark, area, or city (e.g., Vidyaranyapura, Hebbal, Chennai)..." />
+          <button id="searchPlaceBtn" class="mic-btn btn-sky" type="button">Set Address</button>
         </div>
-        <div class="coord-row">
-          <input id="manualLatInput" type="number" step="any" placeholder="Latitude (e.g. 13.0815)" class="coord-input" />
-          <input id="manualLngInput" type="number" step="any" placeholder="Longitude (e.g. 77.5562)" class="coord-input" />
-          <button id="applyLatLngBtn" class="mic-btn btn-emerald" type="button">Apply GPS</button>
+        <div class="loc-quick-actions">
+          <button id="retryAutoGpsBtn" class="chip-btn" type="button">Use My Live Auto-GPS</button>
+          <button id="demoPresetBtn" class="chip-btn" type="button">Use NH-44 Bengaluru Demo</button>
         </div>
       </div>
     </section>
 
-    <!-- 2. Hands-Free Spoken First-Aid Banner -->
-    <section id="voiceGuidanceBox" class="guidance-card" aria-live="polite">
-      <div class="guidance-header">
-        <span class="label-small">HANDS-FREE AUDIO GUIDANCE</span>
-        <button id="speakAgainBtn" class="replay-btn" type="button">Replay Voice</button>
-      </div>
-      <p id="guidanceText" class="guidance-text">
-        Do NOT remove the helmet. Support head and neck in place to prevent spinal cord injury.
-      </p>
-    </section>
-
-    <!-- 3. Progressive Disclosure 5-Second Triage -->
+    <!-- 2. Progressive Disclosure 5-Second Triage (Silent until Submit) -->
     <section class="triage-section">
       <div class="question-block">
-        <h2>1. Conscious &amp; Breathing?</h2>
+        <h2 id="q1Title">1. Conscious &amp; Breathing?</h2>
         <div class="btn-grid-3" data-group="conscious">
-          <button type="button" class="tap-btn" data-value="Yes">Yes</button>
-          <button type="button" class="tap-btn" data-value="No">No</button>
-          <button type="button" class="tap-btn active" data-value="Unsure">Unsure</button>
+          <button type="button" class="tap-btn" data-value="Yes" data-i18n="yes">Yes</button>
+          <button type="button" class="tap-btn" data-value="No" data-i18n="no">No</button>
+          <button type="button" class="tap-btn active" data-value="Unsure" data-i18n="unsure">Unsure</button>
         </div>
       </div>
 
       <div class="question-block">
-        <h2>2. Heavy Bleeding?</h2>
+        <h2 id="q2Title">2. Heavy Bleeding?</h2>
         <div class="btn-grid-2" data-group="bleeding">
-          <button type="button" class="tap-btn" data-value="Yes">Yes (Heavy)</button>
-          <button type="button" class="tap-btn active" data-value="No">No / Minor</button>
+          <button type="button" class="tap-btn" data-value="Yes" data-i18n="yesHeavy">Yes (Heavy)</button>
+          <button type="button" class="tap-btn active" data-value="No" data-i18n="noMinor">No / Minor</button>
         </div>
       </div>
 
       <div class="question-block">
-        <h2>3. Helmet On / Trapped?</h2>
+        <h2 id="q3Title">3. Helmet On / Trapped?</h2>
         <div class="btn-grid-3" data-group="helmetOrTrapped">
-          <button type="button" class="tap-btn active" data-value="Helmet On">Helmet On</button>
-          <button type="button" class="tap-btn" data-value="Trapped">Trapped</button>
-          <button type="button" class="tap-btn" data-value="Neither">Neither</button>
+          <button type="button" class="tap-btn active" data-value="Helmet On" data-i18n="helmetOn">Helmet On</button>
+          <button type="button" class="tap-btn" data-value="Trapped" data-i18n="trapped">Trapped</button>
+          <button type="button" class="tap-btn" data-value="Neither" data-i18n="neither">Neither</button>
         </div>
       </div>
 
       <!-- Optional 1-Tap Hazard Chips -->
       <div class="question-block">
-        <span class="label-small">OPTIONAL HAZARDS (TAP ALL THAT APPLY)</span>
+        <span id="lblHazards" class="label-small">OPTIONAL HAZARDS (TAP ALL THAT APPLY)</span>
         <div class="chip-grid">
-          <button type="button" class="chip-btn" data-hazard="Multiple Victims (2+)">Multiple Victims (2+)</button>
-          <button type="button" class="chip-btn" data-hazard="Vehicle Fire / Fuel Leak">Vehicle Fire / Fuel Leak</button>
-          <button type="button" class="chip-btn" data-hazard="Head / Fracture Trauma">Head / Fracture Trauma</button>
-          <button type="button" class="chip-btn" data-hazard="Pregnant / Child">Pregnant / Child</button>
+          <button type="button" class="chip-btn" data-hazard="Multiple Victims (2+)" data-i18n="hazMulti">Multiple Victims (2+)</button>
+          <button type="button" class="chip-btn" data-hazard="Vehicle Fire / Fuel Leak" data-i18n="hazFire">Vehicle Fire / Fuel Leak</button>
+          <button type="button" class="chip-btn" data-hazard="Head / Fracture Trauma" data-i18n="hazHead">Head / Fracture Trauma</button>
+          <button type="button" class="chip-btn" data-hazard="Pregnant / Child" data-i18n="hazPreg">Pregnant / Child</button>
         </div>
       </div>
 
       <!-- Optional Voice or Text Context -->
       <div class="question-block">
-        <span class="label-small">QUICK VOICE OR TEXT NOTE (OPTIONAL)</span>
+        <span id="lblNote" class="label-small">ANYTHING MORE TO ADD? (VOICE OR TEXT NOTE)</span>
         <div class="note-row">
           <input id="voiceNoteInput" type="text" placeholder="e.g., Bike hit divider, rider unconscious..." />
           <button id="micBtn" type="button" class="mic-btn" title="Speak note">Mic</button>
         </div>
       </div>
 
+      <!-- Single Submit Button: Triggers First-Aid Guidance + Hospital Search Together -->
       <button id="routeBtn" type="button" class="primary-cta">
-        MATCH TRAUMA HOSPITAL &amp; GENERATE ER CARD
+        SUBMIT TRIAGE &amp; FIND TRAUMA HOSPITAL
       </button>
     </section>
 
-    <!-- 4. Pre-Arrival ER Handover Card -->
+    <!-- 3. Hands-Free Spoken First-Aid Guidance (Appears AFTER Submit) -->
+    <section id="voiceGuidanceBox" class="guidance-card hidden" aria-live="polite">
+      <div class="guidance-header">
+        <span id="lblAudio" class="label-small">FIRST-AID GUIDANCE (SPOKEN ALOUD)</span>
+        <button id="speakAgainBtn" class="replay-btn" type="button">Replay Voice</button>
+      </div>
+      <p id="guidanceText" class="guidance-text"></p>
+    </section>
+
+    <!-- 4. Pre-Arrival ER Handover Card (Appears AFTER Submit) -->
     <section id="erCardSection" class="er-card hidden" aria-label="Pre-Arrival ER Handover Card">
       <div class="er-header">
         <div>
-          <span class="label-small">PRE-ARRIVAL ER HANDOVER CARD</span>
+          <span id="lblErCard" class="label-small">PRE-ARRIVAL ER HANDOVER CARD</span>
           <h2 id="erHospitalName">--</h2>
         </div>
         <span id="erSeverityBadge" class="severity-pill critical">CRITICAL</span>
@@ -118,15 +126,15 @@
 
       <div class="er-metrics">
         <div class="metric">
-          <span class="metric-label">DISTANCE</span>
+          <span id="lblDist" class="metric-label">DISTANCE</span>
           <strong id="erDistance">-- km</strong>
         </div>
         <div class="metric">
-          <span class="metric-label">EST. ETA</span>
+          <span id="lblEta" class="metric-label">EST. ETA</span>
           <strong id="erEta">-- mins</strong>
         </div>
         <div class="metric">
-          <span class="metric-label">TRAUMA TIER</span>
+          <span id="lblTier" class="metric-label">TRAUMA TIER</span>
           <strong id="erLevel">--</strong>
         </div>
       </div>
@@ -134,7 +142,7 @@
       <div id="erCapabilities" class="cap-row"></div>
 
       <div class="alert-box">
-        <span class="label-small">REQUIRED ER READINESS ALERT</span>
+        <span id="lblAlert" class="label-small">REQUIRED ER READINESS ALERT</span>
         <p id="erAlertText">--</p>
       </div>
 

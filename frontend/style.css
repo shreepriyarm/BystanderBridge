@@ -46,15 +46,33 @@ body {
 }
 
 .brand h1 {
-  font-size: 1.2rem;
+  font-size: 1.18rem;
   font-weight: 800;
   letter-spacing: -0.02em;
+}
+
+.sub-tag {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
 }
 
 .header-actions {
   display: flex;
   gap: 8px;
+  align-items: center;
   flex-wrap: wrap;
+}
+
+.lang-select {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
 }
 
 .pulse-dot {
@@ -63,6 +81,7 @@ body {
   border-radius: 50%;
   background: var(--red);
   box-shadow: 0 0 10px var(--red);
+  flex-shrink: 0;
 }
 
 .demo-btn {
@@ -74,11 +93,6 @@ body {
   font-weight: 700;
   font-size: 0.85rem;
   cursor: pointer;
-}
-
-.demo-btn.active {
-  background: var(--blue);
-  color: #0f172a;
 }
 
 .container {
@@ -116,33 +130,18 @@ body {
 }
 
 .custom-loc-row {
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
-.coord-row {
-  display: flex;
+.loc-quick-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
-  flex-wrap: wrap;
-}
-
-.coord-input {
-  flex: 1;
-  min-width: 120px;
-  background: #0f172a;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  padding: 8px 10px;
-  color: var(--text);
 }
 
 .btn-sky {
   background: var(--blue) !important;
   color: #0f172a !important;
-}
-
-.btn-emerald {
-  background: var(--green) !important;
-  color: #052e16 !important;
 }
 
 .label-small {
@@ -234,9 +233,10 @@ body {
   color: var(--text);
   border: 2px solid var(--border);
   border-radius: 10px;
-  font-size: 0.98rem;
+  font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
+  padding: 6px;
 }
 
 .tap-btn.active {
@@ -252,13 +252,13 @@ body {
 }
 
 .chip-btn {
-  min-height: 46px;
+  min-height: 44px;
   background: #0f172a;
   color: var(--muted);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 8px;
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -305,7 +305,7 @@ body {
   color: #fff;
   border: none;
   border-radius: 12px;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   font-weight: 800;
   cursor: pointer;
   margin-top: 6px;
