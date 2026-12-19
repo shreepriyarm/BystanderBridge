@@ -253,8 +253,9 @@ const state = {
   lastHandoverText: ""
 };
 
-function t(key) {
-  return (TRANSLATIONS[state.lang] && TRANSLATIONS[state.lang][key]) || TRANSLATIONS["en-IN"][key] || key;
+function t(key, langOverride) {
+  const activeLang = langOverride || state.lang;
+  return (TRANSLATIONS[activeLang] && TRANSLATIONS[activeLang][key]) || TRANSLATIONS["en-IN"][key] || key;
 }
 
 function applyLanguageUI() {
@@ -288,14 +289,12 @@ function applyLanguageUI() {
     el.textContent = t(el.getAttribute("data-i18n"));
   });
 
-  // Update guidance text silently if already visible
   if (!document.getElementById("voiceGuidanceBox").classList.contains("hidden")) {
     const instruction = computeLifeSafetyInstruction();
     document.getElementById("guidanceText").textContent = instruction.text;
   }
 }
 
-// 1. Automatic Location Detection (Reverse-geocodes into readable place name!)
 async function reverseGeocodeName(lat, lng) {
   try {
     const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=14`;
@@ -308,7 +307,7 @@ async function reverseGeocodeName(lat, lng) {
       if (area || city) return area || city;
     }
   } catch (e) {
-    // Fallback to clean rounded coordinates if offline
+    // Fallback if offline
   }
   return `Detected Area (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
 }
@@ -360,7 +359,6 @@ function applyDemoCoordinates() {
   badge.className = "badge badge-ok";
 }
 
-// Address-only search (No Latitude/Longitude input needed!)
 async function searchIndianAddress() {
   const query = document.getElementById("placeSearchInput").value.trim();
   if (!query) return;
@@ -394,30 +392,31 @@ async function searchIndianAddress() {
   }
 }
 
-// 2. Multilingual First-Aid Guidance (Spoken ONLY when user clicks Submit or Replay!)
-function computeLifeSafetyInstruction() {
+// 2. Multilingual First-Aid Guidance with Smart Voice-Pack Fallback
+function computeLifeSafetyInstruction(langOverride) {
   if (state.hazards.has("Vehicle Fire / Fuel Leak")) {
-    return { danger: true, text: t("guideFire") };
+    return { danger: true, key: "guideFire", text: t("guideFire", langOverride) };
   }
   if (state.conscious === "No") {
-    return { danger: true, text: t("guideUnconscious") };
+    return { danger: true, key: "guideUnconscious", text: t("guideUnconscious", langOverride) };
   }
   if (state.bleeding === "Yes") {
-    return { danger: true, text: t("guideBleeding") };
+    return { danger: true, key: "guideBleeding", text: t("guideBleeding", langOverride) };
   }
   if (state.helmetOrTrapped === "Helmet On") {
-    return { danger: false, text: t("guideHelmet") };
+    return { danger: false, key: "guideHelmet", text: t("guideHelmet", langOverride) };
   }
   if (state.helmetOrTrapped === "Trapped") {
-    return { danger: true, text: t("guideTrapped") };
+    return { danger: true, key: "guideTrapped", text: t("guideTrapped", langOverride) };
   }
-  return { danger: false, text: t("guideGeneral") };
+  return { danger: false, key: "guideGeneral", text: t("guideGeneral", langOverride) };
 }
 
 function showAndSpeakGuidance() {
   const instruction = computeLifeSafetyInstruction();
   const box = document.getElementById("voiceGuidanceBox");
   const textEl = document.getElementById("guidanceText");
+  const labelEl = document.getElementById("lblAudio");
 
   box.classList.remove("hidden");
   textEl.textContent = instruction.text;
@@ -425,27 +424,43 @@ function showAndSpeakGuidance() {
 
   if ("speechSynthesis" in window) {
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(instruction.text);
-    utterance.lang = state.lang;
+    const voices = window.speechSynthesis.getVoices();
+    const targetPrefix = state.lang.split("-")[0].toLowerCase();
+    const nativeVoice = voices.find((v) => v.lang.toLowerCase().startsWith(targetPrefix));
+
+    const utterance = new SpeechSynthesisUtterance();
     utterance.rate = 0.96;
 
-    // Pick matching Indian language voice if installed on device
-    const voices = window.speechSynthesis.getVoices();
-    const matchedVoice = voices.find((v) => v.lang.toLowerCase().startsWith(state.lang.split("-")[0]));
-    if (matchedVoice) utterance.voice = matchedVoice;
+    if (nativeVoice) {
+      // Native regional voice is installed on this device!
+      utterance.voice = nativeVoice;
+      utterance.lang = state.lang;
+      utterance.text = instruction.text;
+      labelEl.textContent = t("lblAudio");
+    } else {
+      // Device lacks regional voice pack (common on Windows for kn/ta/te):
+      // Keep regional script on screen, but speak clear English/Hindi audio so it is NEVER silent!
+      const fallbackVoice =
+        voices.find((v) => v.lang.toLowerCase().startsWith("en-in")) ||
+        voices.find((v) => v.lang.toLowerCase().startsWith("en")) ||
+        voices.find((v) => v.lang.toLowerCase().startsWith("hi"));
+
+      if (fallbackVoice) utterance.voice = fallbackVoice;
+      utterance.lang = fallbackVoice && fallbackVoice.lang.toLowerCase().startsWith("hi") ? "hi-IN" : "en-IN";
+      utterance.text = t(instruction.key, utterance.lang);
+      labelEl.textContent = `${t("lblAudio")} (Audio Fallback: ${utterance.lang})`;
+    }
 
     window.speechSynthesis.speak(utterance);
   }
 }
 
 function setupControls() {
-  // Language switcher
   document.getElementById("langSelect").addEventListener("change", (e) => {
     state.lang = e.target.value;
     applyLanguageUI();
   });
 
-  // Triage buttons: Silent selection (no disturbing speech until Submit!)
   document.querySelectorAll("[data-group]").forEach((groupEl) => {
     const groupName = groupEl.getAttribute("data-group");
     groupEl.querySelectorAll(".tap-btn").forEach((btn) => {
@@ -457,7 +472,6 @@ function setupControls() {
     });
   });
 
-  // Hazard chips: Silent toggle
   document.querySelectorAll(".chip-btn[data-hazard]").forEach((chip) => {
     chip.addEventListener("click", () => {
       const hazard = chip.getAttribute("data-hazard");
@@ -471,7 +485,6 @@ function setupControls() {
     });
   });
 
-  // Location panel controls
   document.getElementById("toggleCustomLocBtn").addEventListener("click", () => {
     document.getElementById("customLocPanel").classList.toggle("hidden");
   });
@@ -485,12 +498,10 @@ function setupControls() {
     document.getElementById("customLocPanel").classList.add("hidden");
   });
 
-  // Submit button: Speaks guidance + routes to hospital together
   document.getElementById("routeBtn").addEventListener("click", submitTriage);
   document.getElementById("speakAgainBtn").addEventListener("click", showAndSpeakGuidance);
   document.getElementById("copyCardBtn").addEventListener("click", shareHandoverCard);
 
-  // Multilingual voice-to-text input
   const micBtn = document.getElementById("micBtn");
   const input = document.getElementById("voiceNoteInput");
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -499,7 +510,7 @@ function setupControls() {
   } else {
     const recognition = new SpeechRec();
     micBtn.addEventListener("click", () => {
-      recognition.lang = state.lang; // Listens in Hindi, Kannada, Tamil, Telugu, or English!
+      recognition.lang = state.lang;
       micBtn.classList.add("listening");
       micBtn.textContent = "...";
       recognition.start();
@@ -510,7 +521,6 @@ function setupControls() {
 }
 
 async function submitTriage() {
-  // Speak life-safety guidance in selected Indian language upon submission
   showAndSpeakGuidance();
 
   const routeBtn = document.getElementById("routeBtn");
@@ -634,6 +644,7 @@ async function shareHandoverCard() {
 
 if ("speechSynthesis" in window) {
   window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
 }
 initAutoGPS();
 setupControls();
