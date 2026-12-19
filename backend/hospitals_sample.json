@@ -1,0 +1,68 @@
+[
+  {
+    "id": "HOSP-01",
+    "name": "Sri Sai Highway Polyclinic & Nursing Home",
+    "lat": 13.081,
+    "lng": 77.5945,
+    "traumaLevel": "BASIC",
+    "hasCT": false,
+    "hasICU": false,
+    "hasBurnUnit": false,
+    "emergencyPhone": "+91-80-28560011"
+  },
+  {
+    "id": "HOSP-02",
+    "name": "Jakkur Cross General & First-Aid Clinic",
+    "lat": 13.0735,
+    "lng": 77.596,
+    "traumaLevel": "BASIC",
+    "hasCT": false,
+    "hasICU": false,
+    "hasBurnUnit": false,
+    "emergencyPhone": "+91-80-28560022"
+  },
+  {
+    "id": "HOSP-03",
+    "name": "Aster CMI Hospital (NH-44 Hebbal Trauma Unit)",
+    "lat": 13.0544,
+    "lng": 77.5916,
+    "traumaLevel": "LEVEL_1",
+    "hasCT": true,
+    "hasICU": true,
+    "hasBurnUnit": false,
+    "emergencyPhone": "+91-80-43420100"
+  },
+  {
+    "id": "HOSP-04",
+    "name": "Sparsh Super-Specialty & Trauma Hospital, Yelahanka",
+    "lat": 13.0998,
+    "lng": 77.5963,
+    "traumaLevel": "LEVEL_1",
+    "hasCT": true,
+    "hasICU": true,
+    "hasBurnUnit": true,
+    "emergencyPhone": "+91-80-61222000"
+  },
+  {
+    "id": "HOSP-05",
+    "name": "Manipal Hospital, Hebbal (Emergency & Burn Care)",
+    "lat": 13.041,
+    "lng": 77.5938,
+    "traumaLevel": "LEVEL_1",
+    "hasCT": true,
+    "hasICU": true,
+    "hasBurnUnit": true,
+    "emergencyPhone": "+91-80-25024444"
+  },
+  {
+    "id": "HOSP-06",
+    "name": "Navachethana Multi-Specialty Hospital, Yelahanka",
+    "lat": 13.1035,
+    "lng": 77.5842,
+    "traumaLevel": "LEVEL_2",
+    "hasCT": true,
+    "hasICU": true,
+    "hasBurnUnit": false,
+    "emergencyPhone": "+91-80-28461199"
+  }
+]
